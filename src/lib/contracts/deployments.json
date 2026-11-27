@@ -1,0 +1,31 @@
+{
+  "network": "fuji",
+  "chainId": 43113,
+  "deploymentStatus": "tested_locally_pending_fuji_gas",
+  "deployedAt": null,
+  "deployer": null,
+  "startBlock": 0,
+  "explorerBaseUrl": "https://testnet.snowtrace.io",
+  "contracts": {
+    "TramaDemoUSD": {
+      "address": "0x0000000000000000000000000000000000000000",
+      "deployTxHash": "",
+      "verified": false,
+      "constructorArgs": []
+    },
+    "TramaTickets": {
+      "address": "0x0000000000000000000000000000000000000000",
+      "deployTxHash": "",
+      "verified": false,
+      "constructorArgs": []
+    },
+    "TramaCredentialsAndEscrow": {
+      "address": "0x0000000000000000000000000000000000000000",
+      "deployTxHash": "",
+      "verified": false,
+      "constructorArgs": []
+    }
+  },
+  "officialCircleUsdcFuji": "0x5425890298aed601595a70AB815c96711a31Bc65",
+  "demoEvidence": null
+}
