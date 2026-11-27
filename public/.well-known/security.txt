@@ -1,0 +1,5 @@
+Contact: https://github.com/viniciorm/trama-avalanche/issues
+Canonical: https://trama-avalanche.vercel.app/.well-known/security.txt
+Preferred-Languages: es, en
+# TRAMA — Open-source hackathon MVP for Chile Team1 Avalanche Hackathon (Avalanche Fuji Testnet 43113)
+# Source Repository: https://github.com/viniciorm/trama-avalanche
