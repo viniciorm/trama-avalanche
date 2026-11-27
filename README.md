@@ -2,6 +2,10 @@
 
 **Experiencias y trayectoria verificables sobre Avalanche Fuji C-Chain.**
 
+- **Demo pública en vivo (Vercel):** https://trama-avalanche.vercel.app
+- **Repositorio público:** https://github.com/viniciorm/trama-avalanche
+- **Track:** Digital Identity & Reputation — *Chile Team1 Avalanche Hackathon*
+
 > **TRAMA** es una plataforma de eventos que conecta entradas coleccionables, experiencias acreditadas, contribuciones profesionales verificables y pagos automáticos aprobados en una sola infraestructura auditable sobre Avalanche.
 
 ---
