@@ -54,8 +54,8 @@ Los clasificadores heurísticos en tiempo real de Blockaid marcan preventivament
 - **Domain / URL:** `https://trama-avalanche.vercel.app/`
 - **Chain:** `Avalanche Fuji Testnet (Chain ID: 43113)`
 - **Wallet affected:** `Core Wallet (Ava Labs browser extension)`
-- **Commit SHA desplegado:** *(actualizado en el encabezado del último commit de `main`)*
-- **Captura adjunta:** `docs/evidence/trama-vercel-verified-capture.png`
+- **Commit SHA de código endurecido desplegado:** `0130c19e8d68e1e5af25f52a830726fedb930d32` (Vercel Deployment `dpl_ZbDVgAdFpyQJi32D4PjDxiHYpKPa`)
+- **Captura adjunta:** `docs/evidence/trama-vercel-verified-capture.png` (`https://github.com/viniciorm/trama-avalanche/blob/main/docs/evidence/trama-vercel-verified-capture.png`)
 
 **Texto técnico sugerido (en inglés para revisión rápida del equipo de seguridad de Blockaid / Ava Labs):**
 
