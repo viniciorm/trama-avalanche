@@ -3,8 +3,11 @@ import * as fs from "fs";
 import * as path from "path";
 
 /**
- * Ejecuta transacciones reales de demostración en Avalanche Fuji para dejar evidencia
- * verificable en Snowtrace de ambos recorridos (Asistente VIP + Fotógrafa Profesional con pago atómico).
+ * Ejecuta en Avalanche Fuji los dos recorridos completos con dos billeteras de prueba separadas:
+ *   - Billetera 1 (Organización / Operador / Aprobador de Org #1): cuenta desplegadora en contracts/.env
+ *   - Billetera 2 (Colaborador profesional separado): cuenta independiente creada para el recorrido,
+ *     que recibe gas propio, acepta condiciones por su cuenta, presenta evidencia y recibe el pago
+ *     atómico + Acreditación Profesional Soulbound EIP-5192.
  */
 async function main() {
   const manifestPath = path.join(
@@ -20,33 +23,34 @@ async function main() {
     throw new Error("Ejecuta primero deploy:fuji para generar deployments.json");
   }
   const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
-  const [organizer] = await ethers.getSigners();
+  const [organizerWallet] = await ethers.getSigners();
 
-  // Cuenta colaboradora efímera en memoria únicamente para firmar aceptación y entrega sintética en Fuji
-  const collabSeedWallet = ethers.Wallet.createRandom().connect(ethers.provider);
+  // Segunda billetera de prueba separada para el rol de Colaboradora Profesional (clave solo en memoria, jamás persistida en repo ni logs)
+  const collaboratorWallet = ethers.Wallet.createRandom().connect(ethers.provider);
 
-  console.log("=== Ejecutando Evidencia Real en", network.name, "===");
-  console.log("Organizador Org #1 / Operador / Aprobador:", organizer.address);
-  console.log("Colaboradora Demo (Fotografa):", collabSeedWallet.address);
+  console.log("=== Ejecutando Recorridos Reales en", network.name, "===");
+  console.log("Billetera 1 (Organizacion Org #1):", organizerWallet.address);
+  console.log("Billetera 2 (Colaboradora — Fotografa):", collaboratorWallet.address);
 
   const tickets = await ethers.getContractAt(
     "TramaTickets",
     manifest.contracts.TramaTickets.address,
-    organizer
+    organizerWallet
   );
   const credentials = await ethers.getContractAt(
     "TramaCredentialsAndEscrow",
     manifest.contracts.TramaCredentialsAndEscrow.address,
-    organizer
+    organizerWallet
   );
 
-  const fundGasTx = await organizer.sendTransaction({
-    to: collabSeedWallet.address,
-    value: ethers.parseEther("0.015"),
+  // Fondear gas de red a la Billetera 2 para que firme independientemente aceptación y entrega
+  const txFundCollabGas = await organizerWallet.sendTransaction({
+    to: collaboratorWallet.address,
+    value: ethers.parseEther("0.008"),
   });
-  await fundGasTx.wait();
+  await txFundCollabGas.wait();
 
-  // Recorrido A: Emitir entrada VIP -> Validar ingreso -> Validar experiencia VIP
+  // ─── Recorrido Entradas y Experiencias VIP ───────────────────────────────
   const txClaimVip = await tickets.claimTicket(1);
   await txClaimVip.wait();
   const ticketId = await tickets.totalTickets();
@@ -54,12 +58,20 @@ async function main() {
   const txCheckIn = await tickets.validateEntry(ticketId);
   await txCheckIn.wait();
 
+  const txVipAttend = await tickets.acknowledgeVipArrival(
+    ticketId,
+    "Recepcion preferencial confirmada en puerta norte (evidencia demo Fuji)."
+  );
+  await txVipAttend.wait();
+
   const txVipExp = await tickets.validateExperience(ticketId, 2);
   await txVipExp.wait();
 
-  // Recorrido B (bajo Org #1 aislada): Crear trabajo de Fotógrafa con reserva en AVAX -> Aceptar -> Entregar -> Aprobar + Pago atómico + Soulbound
+  // ─── Recorrido Central con Dos Billeteras Separadas (Organización + Colaborador) ─
   const agreedAmount = ethers.parseEther("0.02");
-  const txCreateWork = await credentials.createWorkOrder(
+
+  // 1. Billetera 1 (Organización) registra el trabajo y reserva 0.02 AVAX en el contrato
+  const txCreateAndEscrow = await credentials.createWorkOrder(
     {
       orgId: 1,
       eventCode: "TRAMA-SANTIAGO-2026",
@@ -67,7 +79,7 @@ async function main() {
       roleName: "Fotografa Oficial de Escenario",
       conditionsSummary:
         "Cobertura documental de escenario y backstage (40 fotografias editadas, datos sinteticos de demostracion).",
-      collaborator: collabSeedWallet.address,
+      collaborator: collaboratorWallet.address,
       isPaid: true,
       paymentToken: ethers.ZeroAddress,
       agreedAmount,
@@ -75,48 +87,76 @@ async function main() {
     },
     { value: agreedAmount }
   );
-  await txCreateWork.wait();
+  await txCreateAndEscrow.wait();
   const workId = await credentials.totalWorks();
 
-  const txAccept = await credentials.connect(collabSeedWallet).acceptWorkTerms(workId, 1);
+  const workAfterEscrow = await credentials.getWork(workId);
+  console.log(
+    "Reserva verificada en contrato:",
+    ethers.formatEther(workAfterEscrow.escrowedAmount),
+    "AVAX"
+  );
+
+  // 2. Billetera 2 (Colaboradora) firma aceptación de condiciones v1
+  const txAccept = await credentials.connect(collaboratorWallet).acceptWorkTerms(workId, 1);
   await txAccept.wait();
 
+  // 3. Billetera 2 (Colaboradora) presenta referencia pública de evidencia
   const txSubmit = await credentials
-    .connect(collabSeedWallet)
+    .connect(collaboratorWallet)
     .submitWorkEvidence(
       workId,
       "https://trama-avalanche.vercel.app/evidencia-demo/galeria-escenario-2026"
     );
   await txSubmit.wait();
 
-  const txApprovePay = await credentials.approveWork(
+  const collabBalanceBeforeApproval = await ethers.provider.getBalance(
+    collaboratorWallet.address
+  );
+
+  // 4. Billetera 1 (Responsable autorizado de Org #1) aprueba -> emite Soulbound + libera pago atómico
+  const txApproveAndPay = await credentials.approveWork(
     workId,
-    collabSeedWallet.address,
+    collaboratorWallet.address,
     agreedAmount,
     1
   );
-  await txApprovePay.wait();
+  await txApproveAndPay.wait();
+
+  const collabBalanceAfterApproval = await ethers.provider.getBalance(
+    collaboratorWallet.address
+  );
+  const netReceived = collabBalanceAfterApproval - collabBalanceBeforeApproval;
+  const credentialId = await credentials.totalCredentials();
+  const cred = await credentials.getCredential(credentialId);
+
+  console.log("Pago recibido por Billetera 2:", ethers.formatEther(netReceived), "AVAX");
+  console.log("Acreditacion Soulbound emitida #:", credentialId.toString(), "| Titular:", cred.holder);
 
   manifest.demoEvidence = {
     seededAt: new Date().toISOString(),
     orgId: 1,
-    collaboratorDemoAddress: collabSeedWallet.address,
+    organizationWallet: organizerWallet.address,
+    collaboratorDemoAddress: collaboratorWallet.address,
     vipTicketId: Number(ticketId),
     workId: Number(workId),
-    credentialId: Number(await credentials.totalCredentials()),
+    credentialId: Number(credentialId),
+    agreedAndPaidAvax: ethers.formatEther(netReceived),
     transactions: {
+      fundCollaboratorGas: txFundCollabGas.hash,
       claimVipTicket: txClaimVip.hash,
       validateVipEntry: txCheckIn.hash,
+      acknowledgeVipArrival: txVipAttend.hash,
       validateVipExperience: txVipExp.hash,
-      createAndFundWork: txCreateWork.hash,
-      acceptWorkTerms: txAccept.hash,
-      submitWorkEvidence: txSubmit.hash,
-      approveAndSettleAtomicPayment: txApprovePay.hash,
+      createAndFundWorkEscrow: txCreateAndEscrow.hash,
+      acceptWorkTermsByCollaborator: txAccept.hash,
+      submitWorkEvidenceByCollaborator: txSubmit.hash,
+      approveAndSettleAtomicPayment: txApproveAndPay.hash,
     },
   };
 
   fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
-  console.log("✓ Evidencia real guardada en deployments.json");
+  console.log("✓ Evidencia completa de dos billeteras guardada en deployments.json");
 }
 
 main().catch((err) => {
