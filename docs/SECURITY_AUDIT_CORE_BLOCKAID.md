@@ -168,7 +168,7 @@ We respectfully request a security review of https://trama-avalanche.vercel.app/
    - Project: TRAMA (Open-source MVP for Chile Team1 Avalanche Hackathon — Track: Digital Identity & Reputation)
    - URL: https://trama-avalanche.vercel.app/
    - Public Repository: https://github.com/viniciorm/trama-avalanche
-   - Deployed Commit SHA: [COMMIT_SHA_ACTUAL]
+   - Deployed Code Commit SHA: 9dd60b97fd0333c233675afacd4c3fde51144031
    - Environment Tested by Reporter: Core Wallet Extension v[COMPLETAR_VERSION_CORE] on [COMPLETAR_NAVEGADOR_Y_VERSION]
    - Target Chain: Avalanche Fuji Testnet (Chain ID: 43113, RPC: https://api.avax-test.network/ext/bc/C/rpc)
 
