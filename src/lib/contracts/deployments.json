@@ -1,31 +1,62 @@
 {
   "network": "fuji",
   "chainId": 43113,
-  "deploymentStatus": "tested_locally_pending_fuji_gas",
-  "deployedAt": null,
-  "deployer": null,
-  "startBlock": 0,
+  "deploymentStatus": "verified_fuji",
+  "deployedAt": "2026-11-30T02:10:52.926Z",
+  "deployer": "0x0D2ABab1FE4d5F282402EB4e9528592056BC7C3f",
+  "startBlock": 61836840,
   "explorerBaseUrl": "https://testnet.snowtrace.io",
   "contracts": {
     "TramaDemoUSD": {
-      "address": "0x0000000000000000000000000000000000000000",
-      "deployTxHash": "",
-      "verified": false,
-      "constructorArgs": []
+      "address": "0xB39824b01BeF5D2028d175b6dd30Aa7F0E5fD78C",
+      "deployTxHash": "0x9c5f2bc8c225ca9b6ed15aa5d421e4e8023d0914f5d44c841fcec9d9e5ed572b",
+      "verified": true,
+      "constructorArgs": [
+        "0x0D2ABab1FE4d5F282402EB4e9528592056BC7C3f"
+      ]
     },
     "TramaTickets": {
-      "address": "0x0000000000000000000000000000000000000000",
-      "deployTxHash": "",
-      "verified": false,
-      "constructorArgs": []
+      "address": "0x1a7F115bD0f962EccE7246F457bFb47648aD6213",
+      "deployTxHash": "0x6d200ddb8fe461180d2600b4bd89d783f5d641a9ec28a7044cc72e86a9881604",
+      "verified": true,
+      "constructorArgs": [
+        "0x0D2ABab1FE4d5F282402EB4e9528592056BC7C3f",
+        "TRAMA-SANTIAGO-2026",
+        "Encuentro TRAMA: Escena, Luz y Sonido 2026 (Demo)",
+        "Colectivo Produccion Austral (Demo)",
+        "Santiago · Edicion Demostracion Fuji"
+      ]
     },
     "TramaCredentialsAndEscrow": {
-      "address": "0x0000000000000000000000000000000000000000",
-      "deployTxHash": "",
-      "verified": false,
-      "constructorArgs": []
+      "address": "0xDF35BE7c54e08b69236a32265eb05d243527D6a2",
+      "deployTxHash": "0x3aab938bfdc68930615fcd53a2bd22aa2ce5d630a28b421a6a88cb1b495ed9fa",
+      "verified": true,
+      "constructorArgs": [
+        "0x0D2ABab1FE4d5F282402EB4e9528592056BC7C3f",
+        "Colectivo Produccion Austral (Demo)"
+      ]
     }
   },
   "officialCircleUsdcFuji": "0x5425890298aed601595a70AB815c96711a31Bc65",
-  "demoEvidence": null
+  "demoEvidence": {
+    "seededAt": "2026-11-30T02:13:51.077Z",
+    "orgId": 1,
+    "organizationWallet": "0x0D2ABab1FE4d5F282402EB4e9528592056BC7C3f",
+    "collaboratorDemoAddress": "0x4DB21A57E264385894fc8739cE7664F3a56da68d",
+    "vipTicketId": 1,
+    "workId": 1,
+    "credentialId": 1,
+    "agreedAndPaidAvax": "0.02",
+    "transactions": {
+      "fundCollaboratorGas": "0x8dbb5b9be34f195c51abcd7b0171d49e96f20901d679c3586ed65db50e33e1fd",
+      "claimVipTicket": "0xe72e219df3cebe46e838dd353feabde924f7975273e944d76f3efeb1fcc64974",
+      "validateVipEntry": "0x0e52f1c0f620f3d379d8d23952aef35f370d4c9d043a2616a360cace650fbcc0",
+      "acknowledgeVipArrival": "0x3712d974504a07e904888b000608ea66e36880467b01fea456e31bdecbf67d65",
+      "validateVipExperience": "0x0c5ab09548fe817e412f683c02159cd1389beb2fb1534c5a535240dec88f7d7e",
+      "createAndFundWorkEscrow": "0xe19ecbee17f50e0ea771657e11309d5ed8166512668225ce2621a91714eebed4",
+      "acceptWorkTermsByCollaborator": "0xe263d4f8f9655914c532d0b53f57ae290fcea5f0394d4fda9b33cdd97b200d7a",
+      "submitWorkEvidenceByCollaborator": "0xca99809085ed209b7ef5668eea0bf2f54c7e187dfc15216644e0b7f68577aa66",
+      "approveAndSettleAtomicPayment": "0x99afd735a93d5ae4f3316d690dcc9c68d70fc0a5e778c23b76d42db7264a5e42"
+    }
+  }
 }

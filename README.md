@@ -37,14 +37,31 @@ En festivales, conciertos, ferias y encuentros culturales o técnicos, las evide
 
 ## 3. Estado Real de Entregables (Transparencia Técnica)
 
-| Componente | Implementado | Probado Localmente | Desplegado en Fuji | Verificado en Snowtrace |
+| Componente | Implementado | Probado Localmente | Desplegado en Fuji | Verificado en Snowtrace / Routescan |
 |---|---|---|---|---|
-| `TramaTickets.sol` (ERC-721 + Accesos + VIP + Sellos) | Sí | Sí (Hardhat) | Pendiente gas Fuji* | Pendiente gas Fuji* |
-| `TramaCredentialsAndEscrow.sol` (Multi-Org Aislado + Soulbound EIP-5192 + Escrow Atómico) | Sí | Sí (17/17 tests OK) | Pendiente gas Fuji* | Pendiente gas Fuji* |
-| `TramaDemoUSD.sol` (ERC-20 sintético `tUSD` Testnet) | Sí | Sí (Hardhat) | Pendiente gas Fuji* | Pendiente gas Fuji* |
-| Identidad visual SVG (4 variantes) + UI 5 vistas | Sí | Sí (`next build` OK) | Demo pública Vercel | N/A |
+| `TramaCredentialsAndEscrow.sol` (`0xDF35BE7c54e08b69236a32265eb05d243527D6a2`) | Sí | Sí (17/17 tests OK) | **Sí (`43113`)** | **Sí (Código verificado)** |
+| `TramaTickets.sol` (`0x1a7F115bD0f962EccE7246F457bFb47648aD6213`) | Sí | Sí (Hardhat) | **Sí (`43113`)** | **Sí (Código verificado)** |
+| `TramaDemoUSD.sol` (`0xB39824b01BeF5D2028d175b6dd30Aa7F0E5fD78C`) | Sí | Sí (Hardhat) | **Sí (`43113`)** | **Sí (Código verificado)** |
+| Identidad visual SVG (4 variantes) + UI 10 rutas | Sí | Sí (`next build` OK) | **Sí (`trama-avalanche.vercel.app`)** | *Incidente Core Wallet abierto por separado* |
 
-*\*Actualizable automáticamente en `src/lib/contracts/deployments.json` ejecutando `pnpm contracts:deploy:fuji`, `pnpm contracts:verify:fuji` y `pnpm contracts:seed:fuji` con una wallet con AVAX de prueba en Fuji.*
+### Contratos Verificados en Avalanche Fuji C-Chain (`Chain ID: 43113`)
+- **`TramaCredentialsAndEscrow` (Multi-Org + Soulbound `EIP-5192` + Escrow Atómico):** [`0xDF35BE7c54e08b69236a32265eb05d243527D6a2`](https://testnet.snowtrace.io/address/0xDF35BE7c54e08b69236a32265eb05d243527D6a2#code) · [Tx despliegue](https://testnet.snowtrace.io/tx/0x3aab938bfdc68930615fcd53a2bd22aa2ce5d630a28b421a6a88cb1b495ed9fa)
+- **`TramaTickets` (ERC-721 + QR + Llegadas VIP + Sellos):** [`0x1a7F115bD0f962EccE7246F457bFb47648aD6213`](https://testnet.snowtrace.io/address/0x1a7F115bD0f962EccE7246F457bFb47648aD6213#code) · [Tx despliegue](https://testnet.snowtrace.io/tx/0x6d200ddb8fe461180d2600b4bd89d783f5d641a9ec28a7044cc72e86a9881604)
+- **`TramaDemoUSD` (`tUSD` Sintético Testnet):** [`0xB39824b01BeF5D2028d175b6dd30Aa7F0E5fD78C`](https://testnet.snowtrace.io/address/0xB39824b01BeF5D2028d175b6dd30Aa7F0E5fD78C#code) · [Tx despliegue](https://testnet.snowtrace.io/tx/0x9c5f2bc8c225ca9b6ed15aa5d421e4e8023d0914f5d44c841fcec9d9e5ed572b)
+
+### Evidencia Real en Fuji con Dos Billeteras Separadas
+- **Billetera 1 (Organización `Org #1` / Operador / Aprobador):** [`0x0D2ABab1FE4d5F282402EB4e9528592056BC7C3f`](https://testnet.snowtrace.io/address/0x0D2ABab1FE4d5F282402EB4e9528592056BC7C3f)
+- **Billetera 2 (Colaboradora — Fotógrafa Oficial de Escenario):** [`0x4DB21A57E264385894fc8739cE7664F3a56da68d`](https://testnet.snowtrace.io/address/0x4DB21A57E264385894fc8739cE7664F3a56da68d) · [Perfil Público sin Wallet](https://trama-avalanche.vercel.app/perfil/0x4DB21A57E264385894fc8739cE7664F3a56da68d)
+- **Recorrido Colaborador y Pago Atómico (`0.02 AVAX`):**
+  1. Registro de trabajo y reserva en custodia (`0.02 AVAX`): [`0xe19ecbee...eebed4`](https://testnet.snowtrace.io/tx/0xe19ecbee17f50e0ea771657e11309d5ed8166512668225ce2621a91714eebed4)
+  2. Aceptación de condiciones `v1` por Colaboradora: [`0xe263d4f8...200d7a`](https://testnet.snowtrace.io/tx/0xe263d4f8f9655914c532d0b53f57ae290fcea5f0394d4fda9b33cdd97b200d7a)
+  3. Entrega de referencia de evidencia por Colaboradora: [`0xca998090...77aa66`](https://testnet.snowtrace.io/tx/0xca99809085ed209b7ef5668eea0bf2f54c7e187dfc15216644e0b7f68577aa66)
+  4. Aprobación + Acreditación Soulbound `#1` + Pago Atómico (`0.02 AVAX`): [`0x99afd735...4a5e42`](https://testnet.snowtrace.io/tx/0x99afd735a93d5ae4f3316d690dcc9c68d70fc0a5e778c23b76d42db7264a5e42)
+- **Recorrido Entrada VIP y Sellos:**
+  1. Emisión Entrada VIP `#1`: [`0xe72e219d...c64974`](https://testnet.snowtrace.io/tx/0xe72e219df3cebe46e838dd353feabde924f7975273e944d76f3efeb1fcc64974)
+  2. Validación de ingreso único + Alerta llegada VIP: [`0x0e52f1c0...0fbcc0`](https://testnet.snowtrace.io/tx/0x0e52f1c0f620f3d379d8d23952aef35f370d4c9d043a2616a360cace650fbcc0)
+  3. Confirmación de atención VIP en sala: [`0x3712d974...f67d65`](https://testnet.snowtrace.io/tx/0x3712d974504a07e904888b000608ea66e36880467b01fea456e31bdecbf67d65)
+  4. Acreditación de experiencia VIP (*Soundcheck y Backstage Técnico*): [`0x0c5ab095...8f7d7e`](https://testnet.snowtrace.io/tx/0x0c5ab09548fe817e412f683c02159cd1389beb2fb1534c5a535240dec88f7d7e)
 
 > **Nota sobre datos sintéticos**: Todos los textos de evento, roles sugeridos, montos de demostración y emisiones gratuitas de entradas en testnet corresponden a **datos sintéticos claramente identificados** para demostración del MVP. TRAMA se mantiene **100% independiente de CulturaGo** en código, contratos, repositorio y credenciales.
 
