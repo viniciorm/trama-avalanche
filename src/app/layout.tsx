@@ -1,27 +1,20 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, Inter } from "next/font/google";
+import "@fontsource/space-grotesk/600.css";
+import "@fontsource/space-grotesk/700.css";
+import "@fontsource/inter/400.css";
+import "@fontsource/inter/500.css";
+import "@fontsource/inter/600.css";
+import "@fontsource/inter/700.css";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
 import { Header } from "@/components/Header";
 import Link from "next/link";
 import Image from "next/image";
 
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  weight: ["600", "700"],
-  variable: "--font-space-grotesk",
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-inter",
-});
-
 export const metadata: Metadata = {
   title: "TRAMA — Experiencias y trayectoria verificables en Avalanche",
   description:
-    "Accede a eventos, acredita tu trabajo y construye tu trayectoria. Plataforma sobre Avalanche Fuji C-Chain para entradas, experiencias VIP, acreditaciones profesionales y pagos automáticos.",
+    "Accede a eventos, acredita tu trabajo y construye tu trayectoria. Plataforma sobre Avalanche Fuji C-Chain para gestión de colaboradores, trayectoria profesional acreditada, pagos automáticos y accesos VIP.",
 };
 
 export default function RootLayout({
@@ -30,7 +23,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" className={`${spaceGrotesk.variable} ${inter.variable}`}>
+    <html lang="es">
       <body className="min-h-screen flex flex-col bg-[#0B1020] text-[#F5F7FB]">
         <Providers>
           <Header />
@@ -53,19 +46,22 @@ export default function RootLayout({
               </div>
               <div className="flex flex-wrap gap-4 text-xs text-[#9AA6BD]">
                 <Link href="/" className="hover:text-[#F5F7FB]">
-                  Evento Demo
-                </Link>
-                <Link href="/mi-entrada" className="hover:text-[#F5F7FB]">
-                  Mi Entrada
+                  Inicio y Negocio
                 </Link>
                 <Link href="/organizador" className="hover:text-[#F5F7FB]">
-                  Organización
+                  Organización y Pagos
                 </Link>
                 <Link href="/trabajo" className="hover:text-[#F5F7FB]">
-                  Trabajos y Pagos
+                  Ficha de Trabajo
                 </Link>
                 <Link href="/perfil" className="hover:text-[#F5F7FB]">
                   Perfiles Públicos
+                </Link>
+                <Link href="/mi-entrada" className="hover:text-[#F5F7FB]">
+                  Entradas y VIP
+                </Link>
+                <Link href="/prueba-guiada" className="hover:text-[#F5F7FB]">
+                  Prueba 2 Wallets
                 </Link>
               </div>
             </div>
