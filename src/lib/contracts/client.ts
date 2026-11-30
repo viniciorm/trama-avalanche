@@ -134,6 +134,27 @@ export function formatHumanError(err: unknown): { isUserRejected: boolean; messa
       message: "Firma cancelada en tu wallet. No se ejecutó ninguna transacción.",
     };
   }
+  if (raw.includes("NotOrganizationOwner")) {
+    return {
+      isUserRejected: false,
+      message:
+        "Permiso denegado: únicamente el propietario raíz de esa organización puede conceder o revocar gestores y aprobadores en ella.",
+    };
+  }
+  if (raw.includes("UnauthorizedOrgManager")) {
+    return {
+      isUserRejected: false,
+      message:
+        "Aislamiento por organización activo: tu wallet no es gestora autorizada de la organización propietaria de este registro.",
+    };
+  }
+  if (raw.includes("UnauthorizedOrgApprover")) {
+    return {
+      isUserRejected: false,
+      message:
+        "Aislamiento por organización activo: tu wallet no está autorizada como aprobadora en la organización que emitió este trabajo.",
+    };
+  }
   if (raw.includes("AccessControlUnauthorizedAccount")) {
     return {
       isUserRejected: false,

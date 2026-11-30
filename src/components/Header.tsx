@@ -20,11 +20,12 @@ import {
 import { useState } from "react";
 
 const NAV_ITEMS = [
-  { href: "/", label: "Evento y Entradas" },
-  { href: "/mi-entrada", label: "Mi Entrada" },
-  { href: "/organizador", label: "Panel Organizador" },
+  { href: "/", label: "Inicio y Negocio" },
+  { href: "/organizador", label: "Organización y Pagos" },
   { href: "/trabajo", label: "Ficha de Trabajo" },
   { href: "/perfil", label: "Perfil Público" },
+  { href: "/mi-entrada", label: "Entradas y VIP" },
+  { href: "/prueba-guiada", label: "Prueba 2 Wallets" },
 ];
 
 export function Header() {
@@ -38,10 +39,13 @@ export function Header() {
 
   const wrongNetwork = isConnected && chainId !== FUJI_CHAIN_ID;
 
-  // Priorizar proveedores EIP-6963 reales anunciados por las extensiones (ej. app.core.extension)
+  // Muestra tanto proveedores anunciados vía EIP-6963 como el conector injected() de respaldo si aplica
   const eip6963Connectors = connectors.filter((c) => c.id !== "injected");
-  const visibleConnectors: readonly Connector[] =
-    eip6963Connectors.length > 0 ? eip6963Connectors : connectors;
+  const fallbackConnectors = connectors.filter((c) => c.id === "injected");
+  const orderedConnectors: readonly Connector[] = [
+    ...eip6963Connectors,
+    ...fallbackConnectors,
+  ];
 
   const handleSelectConnector = (connector: Connector) => {
     setSwitchErr(null);
@@ -113,7 +117,7 @@ export function Header() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`whitespace-nowrap rounded-xl px-3.5 py-2 text-sm font-medium transition-colors ${
+                  className={`whitespace-nowrap rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
                     active
                       ? "bg-[#6D4AFF] text-white"
                       : "text-[#9AA6BD] hover:bg-[#182341] hover:text-[#F5F7FB]"
@@ -181,7 +185,6 @@ export function Header() {
         )}
       </header>
 
-      {/* Selector explícito de proveedor EIP-6963 con transparencia de permisos */}
       {modalOpen && !isConnected && (
         <div
           role="dialog"
@@ -199,7 +202,8 @@ export function Header() {
                   Conectar wallet en Avalanche Fuji
                 </h2>
                 <p className="mt-1 text-xs text-[#9AA6BD]">
-                  Selecciona tu proveedor detectado mediante estándar EIP-6963.
+                  Proveedores detectados por descubrimiento EIP-6963 (con respaldo EIP-1193{" "}
+                  <code>injected()</code>).
                 </p>
               </div>
               <button
@@ -215,18 +219,20 @@ export function Header() {
             <div className="rounded-2xl border border-[#42E8B4]/30 bg-[#0B1020]/70 p-3.5 text-xs text-[#9AA6BD] space-y-1">
               <div className="flex items-center gap-1.5 font-semibold text-[#42E8B4]">
                 <ShieldCheck className="h-4 w-4 shrink-0" />
-                <span>Transparencia de solicitud al conectar</span>
+                <span>Alcance de la solicitud de conexión</span>
               </div>
               <p>
-                Al elegir tu wallet solo se ejecuta{" "}
-                <code className="text-[#F5F7FB]">eth_requestAccounts</code> y lectura de{" "}
-                <code className="text-[#F5F7FB]">eth_chainId</code>. No se solicita ninguna firma,
-                permiso de gasto de tokens ni transacción al conectar.
+                Al elegir un proveedor EIP-6963, wagmi solicita permiso de cuentas (
+                <code className="text-[#F5F7FB]">wallet_requestPermissions</code> sobre{" "}
+                <code className="text-[#F5F7FB]">eth_accounts</code>, con respaldo a{" "}
+                <code className="text-[#F5F7FB]">eth_requestAccounts</code>) y, si aceptas, consulta{" "}
+                <code className="text-[#F5F7FB]">eth_chainId</code>. No se emiten firmas ni
+                transacciones al conectar.
               </p>
             </div>
 
             <div className="space-y-2.5">
-              {visibleConnectors.map((connector) => (
+              {orderedConnectors.map((connector) => (
                 <button
                   key={connector.uid}
                   type="button"
@@ -234,9 +240,13 @@ export function Header() {
                   onClick={() => handleSelectConnector(connector)}
                   className="flex w-full items-center justify-between rounded-2xl border border-[#9AA6BD]/20 bg-[#0B1020] px-4 py-3.5 text-left text-sm font-semibold text-[#F5F7FB] transition hover:border-[#6D4AFF] hover:bg-[#182341] disabled:opacity-50"
                 >
-                  <span>{connector.name}</span>
+                  <span>
+                    {connector.id === "injected"
+                      ? "Proveedor inyectado (respaldo EIP-1193)"
+                      : connector.name}
+                  </span>
                   <span className="font-mono text-[11px] font-normal text-[#9AA6BD]">
-                    {connector.id === "injected" ? "EIP-1193" : connector.id}
+                    {connector.id === "injected" ? "injected()" : `EIP-6963 · ${connector.id}`}
                   </span>
                 </button>
               ))}
@@ -244,7 +254,8 @@ export function Header() {
 
             {connectError && (
               <p className="rounded-xl border border-rose-400/35 bg-rose-950/40 p-3 text-xs text-rose-200">
-                {connectError.message.includes("User rejected")
+                {connectError.message.includes("User rejected") ||
+                connectError.message.includes("4001")
                   ? "Conexión cancelada en la wallet."
                   : connectError.message}
               </p>

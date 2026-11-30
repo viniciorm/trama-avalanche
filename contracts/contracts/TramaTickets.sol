@@ -134,6 +134,7 @@ contract TramaTickets is ERC721, AccessControl, ReentrancyGuard {
         _grantRole(DEFAULT_ADMIN_ROLE, admin);
         _grantRole(ORGANIZER_ROLE, admin);
         _grantRole(OPERATOR_ROLE, admin);
+        _setRoleAdmin(OPERATOR_ROLE, ORGANIZER_ROLE);
 
         eventInfo = EventInfo({
             eventCode: eventCode_,

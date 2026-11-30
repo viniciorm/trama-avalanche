@@ -1,15 +1,19 @@
 import { createConfig, createStorage, http, injected, noopStorage } from "wagmi";
-import { avalancheFuji } from "wagmi/chains";
+import { avalancheFuji } from "viem/chains";
 import { FUJI_RPC_URL } from "./contracts/client";
 
 /**
- * Configuración de seguridad endurecida:
- * 1. Usa descubrimiento estándar EIP-6963 (multiInjectedProviderDiscovery: true) para que
- *    Core Wallet ("app.core.extension") y demás wallets anuncien su propio proveedor autenticado,
- *    sin envoltorios personalizados que suplanten el nombre "Core Wallet".
- * 2. Usa noopStorage (sin persistencia en localStorage ni reconexión silenciosa al cargar la página):
- *    no se envía ninguna llamada EIP-1193 a la wallet hasta que la persona pulsa explícitamente conectar.
- * 3. El conector injected() neutro queda únicamente como respaldo para navegadores sin EIP-6963.
+ * Configuración de descubrimiento y conexión de wallets:
+ * 1. Usa el mecanismo estándar de descubrimiento de proveedores EIP-6963
+ *    (multiInjectedProviderDiscovery: true), mediante el cual extensiones como Core
+ *    anuncian su instancia en ventana (eip6963:announceProvider) sin envoltorios manuales
+ *    que renombren window.ethereum como "Core Wallet".
+ *    Nota: EIP-6963 resuelve el descubrimiento de múltiples proveedores inyectados;
+ *    no constituye autenticación criptográfica de identidad del proveedor.
+ * 2. Usa noopStorage junto con reconnectOnMount={false} en WagmiProvider para no persistir
+ *    sesiones en localStorage ni disparar reconexiones automáticas al montar la aplicación.
+ * 3. Conserva injected({ shimDisconnect: false }) como conector EIP-1193 de respaldo para
+ *    entornos donde la wallet no emita anuncios EIP-6963.
  */
 export const wagmiConfig = createConfig({
   chains: [avalancheFuji],

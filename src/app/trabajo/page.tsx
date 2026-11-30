@@ -43,6 +43,7 @@ import { StatusPill } from "@/components/StatusPill";
 
 interface WorkDetailView {
   workId: number;
+  orgId: number;
   eventCode: string;
   eventTitle: string;
   issuerOrgName: string;
@@ -140,6 +141,7 @@ function TrabajoContent() {
 
         const mapped: WorkDetailView = {
           workId: Number(chosen.workId),
+          orgId: Number(chosen.orgId),
           eventCode: chosen.eventCode,
           eventTitle: chosen.eventTitle,
           issuerOrgName: chosen.issuerOrgName,
@@ -148,7 +150,7 @@ function TrabajoContent() {
           issuer: chosen.issuer,
           collaborator: chosen.collaborator,
           isPaid: chosen.isPaid,
-          paymentToken: chosen.paymentToken,
+          paymentToken: chosen.paymentToken as Address,
           agreedAmount: chosen.agreedAmount,
           escrowedAmount: chosen.escrowedAmount,
           termsVersion: Number(chosen.termsVersion),
@@ -445,7 +447,7 @@ function TrabajoContent() {
 
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-[#42E8B4]">
-                {work.issuerOrgName} · {work.eventTitle}
+                Org #{work.orgId} · {work.issuerOrgName} · {work.eventTitle}
               </p>
               <h2 className="mt-1 font-heading text-2xl font-bold text-[#F5F7FB]">
                 {work.roleName}

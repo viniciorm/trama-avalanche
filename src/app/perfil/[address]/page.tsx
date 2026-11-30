@@ -30,6 +30,7 @@ import { RevokedPill, StatusPill } from "@/components/StatusPill";
 interface PublicCredentialView {
   credentialId: number;
   workId: number;
+  orgId: number;
   eventTitle: string;
   issuerOrgName: string;
   roleName: string;
@@ -120,6 +121,7 @@ export default function PerfilColaboradorPage({
           return {
             credentialId: Number(c.credentialId),
             workId: Number(c.workId),
+            orgId: Number(c.orgId),
             eventTitle: c.eventTitle,
             issuerOrgName: c.issuerOrgName,
             roleName: c.roleName,
@@ -292,7 +294,9 @@ export default function PerfilColaboradorPage({
                 <div className="flex items-start gap-2.5">
                   <Building2 className="mt-0.5 h-4 w-4 shrink-0 text-[#F4C56A]" />
                   <div>
-                    <p className="text-[#9AA6BD]">Organización emisora responsable</p>
+                    <p className="text-[#9AA6BD]">
+                      Organización emisora responsable (Org #{cred.orgId})
+                    </p>
                     <p className="font-semibold text-[#F5F7FB]">{cred.issuerOrgName}</p>
                     <p className="font-mono text-[11px] text-[#9AA6BD]">
                       {shortAddress(cred.issuer)}

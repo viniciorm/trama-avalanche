@@ -49,9 +49,10 @@ async function main() {
   const ticketsTx = tickets.deploymentTransaction()?.hash || "";
   console.log("TramaTickets desplegado en:", ticketsAddress, "| tx:", ticketsTx);
 
-  // 3. TramaCredentialsAndEscrow (acuerdos, reserva atómica y acreditaciones Soulbound EIP-5192)
+  // 3. TramaCredentialsAndEscrow (aislado por organización + reserva atómica + Soulbound EIP-5192)
+  const initialOrgName = "Colectivo Produccion Austral (Demo)";
   const Credentials = await ethers.getContractFactory("TramaCredentialsAndEscrow");
-  const credentials = await Credentials.deploy(deployer.address);
+  const credentials = await Credentials.deploy(deployer.address, initialOrgName);
   await credentials.waitForDeployment();
   const credentialsAddress = await credentials.getAddress();
   const credentialsTx = credentials.deploymentTransaction()?.hash || "";
@@ -62,7 +63,6 @@ async function main() {
     credentialsTx
   );
 
-  // Otorgar roles adicionales si se definen en entorno
   const extraOperator = process.env.DEMO_OPERATOR_ADDRESS;
   if (extraOperator && ethers.isAddress(extraOperator)) {
     const tx = await tickets.setOperator(extraOperator, true);
@@ -72,14 +72,15 @@ async function main() {
 
   const extraApprover = process.env.DEMO_APPROVER_ADDRESS;
   if (extraApprover && ethers.isAddress(extraApprover)) {
-    const tx = await credentials.setApprover(extraApprover, true);
+    const tx = await credentials.setOrgApprover(1, extraApprover, true);
     await tx.wait();
-    console.log("Aprobador adicional autorizado:", extraApprover);
+    console.log("Aprobador adicional autorizado en Org #1:", extraApprover);
   }
 
   const deploymentManifest = {
     network: network.name,
     chainId: Number(net.chainId),
+    deploymentStatus: "deployed_fuji",
     deployedAt: new Date().toISOString(),
     deployer: deployer.address,
     startBlock,
@@ -91,11 +92,13 @@ async function main() {
       TramaDemoUSD: {
         address: demoUsdAddress,
         deployTxHash: demoUsdTx,
+        verified: false,
         constructorArgs: [deployer.address],
       },
       TramaTickets: {
         address: ticketsAddress,
         deployTxHash: ticketsTx,
+        verified: false,
         constructorArgs: [
           deployer.address,
           "TRAMA-SANTIAGO-2026",
@@ -107,10 +110,12 @@ async function main() {
       TramaCredentialsAndEscrow: {
         address: credentialsAddress,
         deployTxHash: credentialsTx,
-        constructorArgs: [deployer.address],
+        verified: false,
+        constructorArgs: [deployer.address, initialOrgName],
       },
     },
     officialCircleUsdcFuji: "0x5425890298aed601595a70AB815c96711a31Bc65",
+    demoEvidence: null,
   };
 
   const outPath = path.join(__dirname, "..", "..", "src", "lib", "contracts", "deployments.json");

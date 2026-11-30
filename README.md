@@ -17,10 +17,12 @@ En festivales, conciertos, ferias y encuentros culturales o técnicos, las evide
 - **Colaboradores profesionales** (fotógrafos, sonidistas, iluminadores, productores, artistas) acumulan portafolios informales donde un tercero no puede comprobar quién confirmó realmente su rol ni si el acuerdo fue cumplido.
 - **Organizaciones y futuros contratantes** enfrentan fricción entre aprobar una entrega, emitir un certificado confiable y liberar el pago acordado.
 
-**TRAMA** resuelve los tres eslabones sobre **Avalanche Fuji C-Chain (Chain ID `43113`)**:
-1. **Recorrido A — Asistente General / VIP (`TramaTickets.sol`)**: Emisión de entradas ERC-721 con SVG dinámico on-chain, código QR identificatorio, validación de ingreso único por operadores autorizados (`OPERATOR_ROLE`), alerta en tiempo real de llegada VIP para atención en sala y sellos de experiencias efectivamente realizadas (bloqueando on-chain beneficios VIP a entradas generales).
-2. **Recorrido B — Colaborador Profesional y Pago Automático (`TramaCredentialsAndEscrow.sol`)**: Registro de trabajo profesional reutilizable para cualquier rol (ej. *Fotógrafa Oficial de Escenario*), aceptación firmada de condiciones versionadas, reserva previa de fondos por trabajo (*escrow* en AVAX nativo o ERC-20) y **operación atómica al aprobar**: un responsable autorizado (`APPROVER_ROLE`) confirma el trabajo entregando en **una sola transacción** la **Acreditación Profesional Soulbound (`EIP-5192`, intransferible)** y la **liberación inmediata del pago reservado** sin segunda transferencia manual.
-3. **Perfil Público sin Wallet (`/perfil/[address]`)**: Cualquier futuro contratante verifica la trayectoria de un colaborador sin instalar ni conectar una wallet, consultando directamente el estado en Avalanche Fuji, la organización emisora, el aprobador, la evidencia pública y el historial auditable (incluyendo revocaciones con motivo que conservan historial sin revertir pagos confirmados).
+**TRAMA** resuelve el ciclo completo sobre **Avalanche Fuji C-Chain (Chain ID `43113`)**, centrado en el negocio de colaboradores y conectado a la experiencia del evento:
+1. **Núcleo de Negocio — Gestión de Colaboradores, Aislamiento por Organización y Pago Automático (`TramaCredentialsAndEscrow.sol`)**:
+   - **Aislamiento estricto por organización (`orgId`):** Cada organización registra su propio espacio soberano (`registerOrganization`); únicamente su propietario raíz (`owner`) concede permisos de gestor (`orgManager`) o aprobador (`orgApprover`) en esa organización. Ninguna productora ni el desplegador del contrato puede modificar acuerdos, aprobar trabajos ni revocar acreditaciones de otra organización.
+   - **Liquidación atómica tras aprobación:** Tras la aceptación firmada de condiciones versionadas y la entrega de referencia de evidencia (`evidenceUri`), un responsable autorizado de esa misma organización ejecuta `approveWork`: en **una sola transacción** se emite la **Acreditación Profesional Soulbound (`EIP-5192`, intransferible)** y se liberan los fondos previamente reservados en custodia (*escrow* en AVAX nativo o ERC-20).
+   - **Perfil Público sin Wallet (`/perfil/[address]`):** Cualquier contratante verifica la trayectoria de un colaborador sin instalar ni conectar wallet, consultando organización emisora, aprobador, evidencia e historial auditable (incluyendo revocaciones con motivo que conservan historial sin revertir pagos confirmados).
+2. **Recorrido Conectado — Entradas Coleccionables y Experiencias VIP (`TramaTickets.sol`)**: Emisión de entradas ERC-721 General y VIP, código QR identificatorio, ingreso único validado por `OPERATOR_ROLE`, alerta en vivo de llegada VIP en sala y sellos de experiencias realizadas (impidiendo por contrato beneficios VIP en entradas generales).
 
 ---
 
@@ -38,7 +40,7 @@ En festivales, conciertos, ferias y encuentros culturales o técnicos, las evide
 | Componente | Implementado | Probado Localmente | Desplegado en Fuji | Verificado en Snowtrace |
 |---|---|---|---|---|
 | `TramaTickets.sol` (ERC-721 + Accesos + VIP + Sellos) | Sí | Sí (Hardhat) | Pendiente gas Fuji* | Pendiente gas Fuji* |
-| `TramaCredentialsAndEscrow.sol` (Soulbound EIP-5192 + Escrow Atómico) | Sí | Sí (13/13 tests OK) | Pendiente gas Fuji* | Pendiente gas Fuji* |
+| `TramaCredentialsAndEscrow.sol` (Multi-Org Aislado + Soulbound EIP-5192 + Escrow Atómico) | Sí | Sí (17/17 tests OK) | Pendiente gas Fuji* | Pendiente gas Fuji* |
 | `TramaDemoUSD.sol` (ERC-20 sintético `tUSD` Testnet) | Sí | Sí (Hardhat) | Pendiente gas Fuji* | Pendiente gas Fuji* |
 | Identidad visual SVG (4 variantes) + UI 5 vistas | Sí | Sí (`next build` OK) | Demo pública Vercel | N/A |
 

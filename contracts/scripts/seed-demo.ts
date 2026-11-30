@@ -22,11 +22,11 @@ async function main() {
   const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
   const [organizer] = await ethers.getSigners();
 
-  // Cuenta colaboradora determinística de demostración derivada únicamente en memoria para ejecutar aceptación y entrega en testnet
+  // Cuenta colaboradora efímera en memoria únicamente para firmar aceptación y entrega sintética en Fuji
   const collabSeedWallet = ethers.Wallet.createRandom().connect(ethers.provider);
 
   console.log("=== Ejecutando Evidencia Real en", network.name, "===");
-  console.log("Organizador / Operador / Aprobador:", organizer.address);
+  console.log("Organizador Org #1 / Operador / Aprobador:", organizer.address);
   console.log("Colaboradora Demo (Fotografa):", collabSeedWallet.address);
 
   const tickets = await ethers.getContractAt(
@@ -40,7 +40,6 @@ async function main() {
     organizer
   );
 
-  // Enviar pequeño gas a la colaboradora demo para firmar aceptación y entrega en Fuji
   const fundGasTx = await organizer.sendTransaction({
     to: collabSeedWallet.address,
     value: ethers.parseEther("0.015"),
@@ -58,13 +57,13 @@ async function main() {
   const txVipExp = await tickets.validateExperience(ticketId, 2);
   await txVipExp.wait();
 
-  // Recorrido B: Crear trabajo de Fotógrafa con reserva en AVAX -> Aceptar -> Entregar evidencia -> Aprobar + Pago atómico + Acreditación Soulbound
+  // Recorrido B (bajo Org #1 aislada): Crear trabajo de Fotógrafa con reserva en AVAX -> Aceptar -> Entregar -> Aprobar + Pago atómico + Soulbound
   const agreedAmount = ethers.parseEther("0.02");
   const txCreateWork = await credentials.createWorkOrder(
     {
+      orgId: 1,
       eventCode: "TRAMA-SANTIAGO-2026",
       eventTitle: "Encuentro TRAMA: Escena, Luz y Sonido 2026 (Demo)",
-      issuerOrgName: "Colectivo Produccion Austral (Demo)",
       roleName: "Fotografa Oficial de Escenario",
       conditionsSummary:
         "Cobertura documental de escenario y backstage (40 fotografias editadas, datos sinteticos de demostracion).",
@@ -100,6 +99,7 @@ async function main() {
 
   manifest.demoEvidence = {
     seededAt: new Date().toISOString(),
+    orgId: 1,
     collaboratorDemoAddress: collabSeedWallet.address,
     vipTicketId: Number(ticketId),
     workId: Number(workId),
